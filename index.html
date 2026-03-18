@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>معايدة لواء الشمال - د. سناء عابد بكري</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Amiri:wght@700&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root { --main-color: #D4AF37; }
+        * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Cairo', sans-serif; 
+            background: #f8f9fa; 
+            margin: 0; 
+            padding: 10px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center;
+        }
+        
+        .header { text-align: center; margin: 15px 0; }
+        .header h1 { font-family: 'Aref Ruqaa', serif; color: #1a1a1a; font-size: 24px; margin: 0; }
+        .header p { color: #D4AF37; font-weight: bold; margin-top: 5px; }
+
+        .container { 
+            width: 100%; 
+            max-width: 900px; 
+            background: #fff; 
+            padding: 20px; 
+            border-radius: 20px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1); 
+            display: grid; 
+            grid-template-columns: 1fr 1.1fr; 
+            gap: 20px; 
+        }
+        
+        .form-side { display: flex; flex-direction: column; gap: 15px; }
+        .input-group { display: flex; flex-direction: column; gap: 8px; }
+        label { font-weight: 700; color: #333; font-size: 14px; border-right: 4px solid var(--main-color); padding-right: 8px; }
+        
+        input[type="text"] { 
+            padding: 14px; border: 2px solid #eee; border-radius: 12px; 
+            font-family: 'Cairo'; font-size: 16px; width: 100%; outline: none; background: #fafafa;
+        }
+
+        .greetings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .greet-opt { 
+            background: #fff; border: 2px solid #eee; padding: 12px 5px; border-radius: 10px; 
+            cursor: pointer; font-size: 13px; text-align: center; font-weight: bold; 
+            font-family: 'Cairo'; transition: 0.2s; color: #444; -webkit-appearance: none;
+        }
+        .greet-opt.selected { background: var(--main-color); color: white; border-color: var(--main-color); }
+
+        .frames-container { display: flex; gap: 15px; padding: 5px 0; }
+        .frame-circle { 
+            width: 45px; height: 45px; border-radius: 50%; cursor: pointer; 
+            border: 3px solid #fff; box-shadow: 0 3px 6px rgba(0,0,0,0.15); transition: 0.3s; 
+            padding: 0; -webkit-appearance: none;
+        }
+        .frame-circle.active { transform: scale(1.15); border-color: #000; }
+
+        .btn-action { 
+            padding: 16px; border: none; border-radius: 15px; cursor: pointer; 
+            font-family: 'Cairo'; font-weight: 900; font-size: 16px; 
+            transition: 0.3s; color: white; display: flex; align-items: center; 
+            justify-content: center; gap: 10px; width: 100%; -webkit-appearance: none;
+        }
+        .btn-share { background: #25D366; }
+        .btn-download { background: #2c3e50; }
+        
+        .preview-side { display: flex; flex-direction: column; align-items: center; }
+        #canvasPreview { 
+            width: 100%; max-width: 380px; border-radius: 15px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15); border: 1px solid #ddd;
+            -webkit-touch-callout: default; 
+        }
+        
+        .instruction { 
+            font-size: 13px; color: #d35400; margin-top: 12px; text-align: center; 
+            font-weight: bold; line-height: 1.5; background: #fff8e1; padding: 10px; border-radius: 10px;
+        }
+
+        canvas { display: none; }
+
+        @media (max-width: 800px) {
+            .container { grid-template-columns: 1fr; }
+            .preview-side { order: -1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>تهنئة عيد الفطر السعيد 🌙</h1>
+        <p>لواء الشمال</p>
+    </div>
+
+    <div class="container">
+        <div class="form-side">
+            <div class="input-group">
+                <label>اسم المربية الفاضلة:</label>
+                <input type="text" id="teacherName" placeholder="اكتبي اسمكِ هنا" oninput="drawCard()">
+            </div>
+
+            <div class="input-group">
+                <label>اختاري جملتين للمعايدة:</label>
+                <div class="greetings-grid">
+                    <button type="button" class="greet-opt" onclick="toggleGreet(this, 'كل عام وأنتِ بخير')">كل عام وأنتِ بخير</button>
+                    <button type="button" class="greet-opt" onclick="toggleGreet(this, 'عيدكِ مبارك وسعيد')">عيدكِ مبارك وسعيد</button>
+                    <button type="button" class="greet-opt" onclick="toggleGreet(this, 'عساكِ من عواده')">عساكِ من عواده</button>
+                    <button type="button" class="greet-opt" onclick="toggleGreet(this, 'تقبل الله طاعاتكم')">تقبل الله طاعاتكم</button>
+                    <button type="button" class="greet-opt" onclick="toggleGreet(this, 'من الفائزين والغانمين')">من الفائزين والغانمين</button>
+                    <button type="button" class="greet-opt" onclick="toggleGreet(this, 'أعاده الله عليكم بالخير')">أعاده الله عليكم بالخير</button>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>صورتكِ الشخصية (اختياري):</label>
+                <input type="file" id="imageInput" accept="image/*" onchange="handleImage(this)">
+            </div>
+
+            <div class="input-group">
+                <label>لون التصميم:</label>
+                <div class="frames-container">
+                    <button type="button" class="frame-circle active" style="background: #D4AF37;" onclick="changeTheme('#D4AF37', this)"></button>
+                    <button type="button" class="frame-circle" style="background: #1B4332;" onclick="changeTheme('#1B4332', this)"></button>
+                    <button type="button" class="frame-circle" style="background: #800000;" onclick="changeTheme('#800000', this)"></button>
+                    <button type="button" class="frame-circle" style="background: #003366;" onclick="changeTheme('#003366', this)"></button>
+                </div>
+            </div>
+
+            <button type="button" class="btn-action btn-share" onclick="shareCard()">📲 مشاركة البطاقة</button>
+            <button type="button" class="btn-action btn-download" onclick="downloadCard()">📥 حفظ في الصور</button>
+        </div>
+
+        <div class="preview-side">
+            <img id="canvasPreview" src="" alt="المعاينة">
+            <div class="instruction">
+                ✨ طريقة الحفظ للآيفون ✨<br>
+                اضغطي مطولاً على الصورة واختاري (إضافة إلى الصور / Save Image)
+            </div>
+        </div>
+    </div>
+
+    <canvas id="mainCanvas" width="1000" height="1500"></canvas>
+
+    <script>
+        const canvas = document.getElementById('mainCanvas');
+        const ctx = canvas.getContext('2d');
+        const preview = document.getElementById('canvasPreview');
+        let currentTheme = '#D4AF37';
+        let userImage = null;
+        let selectedGreets = [];
+
+        function toggleGreet(el, text) {
+            if (selectedGreets.includes(text)) {
+                selectedGreets = selectedGreets.filter(g => g !== text);
+                el.classList.remove('selected');
+            } else {
+                if (selectedGreets.length < 2) {
+                    selectedGreets.push(text);
+                    el.classList.add('selected');
+                } else {
+                    alert("يرجى اختيار جملتين فقط");
+                }
+            }
+            drawCard();
+        }
+
+        function changeTheme(color, element) {
+            currentTheme = color;
+            document.querySelectorAll('.frame-circle').forEach(c => c.classList.remove('active'));
+            element.classList.add('active');
+            drawCard();
+        }
+
+        function handleImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = () => { userImage = img; drawCard(); };
+                    img.src = e.target.result;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function drawCard() {
+            const name = document.getElementById('teacherName').value || "اسم المربية الفاضلة";
+            
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = currentTheme;
+            ctx.lineWidth = 55;
+            ctx.strokeRect(27, 27, canvas.width - 54, canvas.height - 54);
+            ctx.lineWidth = 2;
+            ctx.strokeRect(90, 90, canvas.width - 180, canvas.height - 180);
+
+            const centerX = canvas.width / 2;
+
+            if (userImage) {
+                ctx.save();
+                ctx.beginPath(); ctx.arc(centerX, 320, 160, 0, Math.PI * 2); ctx.clip();
+                const aspect = userImage.width / userImage.height;
+                let drawW, drawH;
+                if(aspect > 1) { drawH = 320; drawW = 320 * aspect; }
+                else { drawW = 320; drawH = 320 / aspect; }
+                ctx.drawImage(userImage, centerX - drawW/2, 320 - drawH/2, drawW, drawH);
+                ctx.restore();
+                ctx.strokeStyle = currentTheme; ctx.lineWidth = 8; ctx.stroke();
+            } else {
+                ctx.fillStyle = "#fafafa";
+                ctx.beginPath(); ctx.arc(centerX, 320, 120, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = currentTheme; ctx.font = "80px Cairo"; ctx.textAlign = "center";
+                ctx.fillText("🌙", centerX, 350);
+            }
+
+            ctx.textAlign = "center";
+            ctx.direction = "rtl";
+
+            ctx.fillStyle = "#1a1a1a";
+            ctx.font = "bold 65px Cairo";
+            ctx.fillText("بمناسبة عيد الفطر السعيد", centerX, 620);
+
+            ctx.fillStyle = currentTheme;
+            ctx.font = "bold 55px Cairo";
+            let startY = 740;
+            selectedGreets.forEach(txt => {
+                ctx.fillText(txt, centerX, startY);
+                startY += 95;
+            });
+
+            ctx.fillStyle = "#111";
+            ctx.font = "bold 105px Amiri";
+            ctx.fillText(name, centerX, 1060);
+
+            // تم حذف لواء المركز نهائياً
+            ctx.fillStyle = "#333";
+            ctx.font = "bold 40px Cairo";
+            ctx.fillText("منطقة تفتيش: د. سناء عابد بكري", centerX, 1260);
+            
+            ctx.font = "bold 34px Cairo";
+            ctx.fillStyle = "#555";
+            ctx.fillText("طاقم الإرشاد والاستشارة - لواء الشمال", centerX, 1320);
+
+            // التاريخ آذار 2026
+            ctx.font = "bold 30px Cairo";
+            ctx.fillStyle = "#888";
+            ctx.fillText("آذار 2026", centerX, 1400);
+
+            preview.src = canvas.toDataURL("image/png");
+        }
+
+        async function shareCard() {
+            try {
+                const dataUrl = canvas.toDataURL("image/png");
+                const response = await fetch(dataUrl);
+                const blob = await response.blob();
+                const file = new File([blob], 'eid-card.png', { type: 'image/png' });
+                if (navigator.share) {
+                    await navigator.share({ files: [file], title: 'بطاقة معايدة لواء الشمال' });
+                } else {
+                    alert("يرجى الضغط مطولاً على الصورة لحفظها ومشاركتها.");
+                }
+            } catch (err) {
+                alert("يرجى الضغط مطولاً على الصورة للمشاركة.");
+            }
+        }
+
+        function downloadCard() {
+            const link = document.createElement('a');
+            link.download = 'معايدة_الشمال.png';
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+            if(/iPhone|iPad|iPod/i.test(navigator.userAgent)){
+                alert("لحفظ الصورة: اضغطي مطولاً على صورة المعاينة بالأعلى ثم اختاري (إضافة إلى الصور).");
+            }
+        }
+
+        window.onload = () => {
+            document.fonts.ready.then(() => { setTimeout(drawCard, 500); });
+        };
+    </script>
+</body>
+</html>
